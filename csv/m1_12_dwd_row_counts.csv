@@ -1,0 +1,4 @@
+﻿table_name,row_cnt
+dim_user,98673
+dim_product,1000
+fact_orders,382287

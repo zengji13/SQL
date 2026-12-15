@@ -1,0 +1,2 @@
+﻿dim_user_total_orders,fact_orders_total_orders,diff_all_orders,dim_user_valid_orders,fact_orders_valid_orders,diff_valid_orders,dim_user_valid_gmv,fact_orders_valid_gmv,diff_valid_gmv
+382287,382287,0,343800,343800,0,589641162.19,589641162.19,0.00

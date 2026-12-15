@@ -1,0 +1,5 @@
+﻿promotion_type,order_cnt,discounted_cnt,avg_discount_pct
+None,267262,0,0.00
+Coupon,57679,57679,10.00
+FlashSale,38426,38426,20.00
+FullDiscount,18920,18920,15.00
