@@ -1,4 +1,4 @@
-[README.md](https://github.com/user-attachments/files/36384196/README.md)
+[README.md](https://github.com/user-attachments/files/36384403/README.md)
 # 电商全链路用户增长、价值分层与留存复购分析（MySQL 8.4 实跑版）
 
 <p align="center">
@@ -75,43 +75,43 @@ flowchart LR
 ## 三、核心模块洞察与可视化展示
 
 ### 模块一：全量数据质量稽核与单一事实来源（SSOT）闭环平账
-> 对应脚本：[`sql/01_module1_ods_dwd_modeling.sql`](sql/01_module1_ods_dwd_modeling.sql)
+> 对应脚本：[`电商分析m1.sql`](电商分析m1.sql)
 
 - **6 大维度排雷**：完整排查编码异构（GBK vs UTF-8 BOM）、日期斜杠格式、主键唯一性（0 重复/0 孤儿单）、SKU 属性冲突（1,000 SKU 0 冲突）、促销折扣精确性（None 0% / Coupon 10% / FullDiscount 15% / FlashSale 20% 100% 吻合）及前端埋点逻辑倒挂（3,303 例）。
 - **核心稽核发现**：原用户表自带累计次数不一致率达 **83.4%**（`82,270` 人），累计金额不一致率高达 **99.996%**（`98,669` 人，全表仅 4 人一致）。果断弃用失真预聚合列，基于 `fact_orders` 重新聚合回填 `dim_user`，最终验收实现 `diff_total_orders = 0`、`diff_valid_orders = 0`、`diff_valid_gmv = 0.00`。
 
 <p align="center">
-  <img src="results/charts/chart01_order_status.png" width="43.3%" alt="全量订单状态分布" />
-  <img src="results/charts/chart02_sample5_mismatch.png" width="54.7%" alt="前5用户预聚合金额失真实证" />
+  <img src="charts/chart01_order_status.png" width="43.3%" alt="全量订单状态分布" />
+  <img src="charts/chart02_sample5_mismatch.png" width="54.7%" alt="前5用户预聚合金额失真实证" />
 </p>
 
 ---
 
 ### 模块二：获客趋势、渠道四象限评估与双轨转化漏斗
-> 对应脚本：[`sql/02_module2_growth_channel_funnel.sql`](sql/02_module2_growth_channel_funnel.sql)
+> 对应脚本：[`电商分析m2.sql`](电商分析m2.sql)
 
 - **增长节奏与渠道质量**：全年拉新 `98,673` 人（月均 `8,223` 人），通过 4 周滚动移动平均窗口函数 `AVG() OVER(ROWS BETWEEN 3 PRECEDING AND CURRENT ROW)` 消除首尾残周噪声；渠道四象限识别 **WeChat** 为高客单（¥1,734）、高 LTV（¥6,047）且低补贴依赖（折扣 `4.26%`）的黑马渠道，**Referral** 复购最高（`84.57%`）且退单率最低（`4.74%`）。
 - **双轨漏斗排障**：拆分为「真实交易闭环漏斗」与「纠偏行为漏斗（剔除 3,303 例加购>点击或成交>加购异常样本）」，经渠道 × 年龄段 × 城市线级三维下钻，所有细分群体加购→有效成交率均落在 `15.5%~15.8%`，证实结账体验为全站系统性瓶颈。
 
 <p align="center">
-  <img src="results/charts/chart04_channel_quadrant.png" width="44.8%" alt="五大渠道四象限诊断" />
-  <img src="results/charts/chart05b_behavior_funnel.png" width="53.2%" alt="纠偏行为转化漏斗" />
+  <img src="charts/chart04_channel_quadrant.png" width="44.8%" alt="五大渠道四象限诊断" />
+  <img src="charts/chart05b_behavior_funnel.png" width="53.2%" alt="纠偏行为转化漏斗" />
 </p>
 
 ---
 
 ### 模块三：RFM 价值分层、复购周期分位数与 Cohort 同期群留存
-> 对应脚本：[`sql/03_module3_rfm_repurchase_cohort.sql`](sql/03_module3_rfm_repurchase_cohort.sql)
+> 对应脚本：[`电商分析m3.sql`](电商分析m3.sql)
 
 - **RFM 防劈桶建模**：动态锚定基准日 `MAX(成交日) + 1天 = 2025-01-03`；用 `PERCENT_RANK()` 替代无序 `NTILE(4)` 避免同频次离散劈桶，揭示 `20.44%` 重要价值客户贡献 `49.16%` GMV，四大高 M 客群（`38.15%`）贡献 `83.70%` GMV，且跨模块印证 **WeChat** 渠道 VIP 孵化浓度同样居首（`20.84%` / `38.60%`）。
 - **复购分位数 & 右删失 Cohort**：纯 SQL `PERCENT_RANK()` 精准求得首单→二单复购间隔 P25=`6.07` 天、**P50=`18.74` 天**、P75=`45.10` 天、P90=`83.53` 天，锚定「30 天黄金催购窗 + 45 天预警线」；采用 `PERIOD_DIFF()` 严格对齐自然月并剔除 2025-01 仅 2 天右截断脏数据，定位完整周期老客在 **M8~M10** 出现明显衰减拐点。
 
 <p align="center">
-  <img src="results/charts/chart06_rfm_pareto.png" width="49%" alt="RFM 8类客户人数与GMV占比对比" />
-  <img src="results/charts/chart08a_repurchase_cdf.png" width="49%" alt="首单至二单复购间隔与累计占比" />
+  <img src="charts/chart06_rfm_pareto.png" width="49%" alt="RFM 8类客户人数与GMV占比对比" />
+  <img src="charts/chart08a_repurchase_cdf.png" width="49%" alt="首单至二单复购间隔与累计占比" />
 </p>
 <p align="center">
-  <img src="results/charts/chart09_cohort_heatmap.png" width="84%" alt="2024同期群12x12月度消费留存热力矩阵" />
+  <img src="charts/chart09_cohort_heatmap.png" width="84%" alt="2024同期群12x12月度消费留存热力矩阵" />
 </p>
 
 ---
@@ -138,33 +138,24 @@ flowchart LR
 ## 六、仓库目录结构与本地复现指南
 
 ```text
-├── README.md                                  # 项目总览与可视化成果展示
-├── sql/                                       # 核心 MySQL 8.4 全链路脚本（按顺序一键执行）
-│   ├── 01_module1_ods_dwd_modeling.sql        # 模块1：建库、6维质量稽核、星型数仓建模与平账验收
-│   ├── 02_module2_growth_channel_funnel.sql   # 模块2：月/周增长趋势、渠道四象限/ROI、双轨漏斗与ADS视图
-│   └── 03_module3_rfm_repurchase_cohort.sql   # 模块3：DWS RFM物化表、复购分位数、12×12右删失Cohort与对账
-├── results/                                   # MySQL 8.4.11 严格模式全量实跑预存成果
-│   ├── execution_summary.md                   # 60 条 SQL 实跑状态与 38 张结果集耗时清单
-│   ├── all_mysql_results.json                 # 38 张查询结果全量结构化 JSON 缓存
-│   ├── csv/                                   # 38 张 UTF-8 BOM CSV 结果表（Excel/BI 可直接打开）
-│   └── charts/                                # 12 张 2× Retina 高清分析图表 PNG
-├── show/                                      # 可直接汇报的商业分析作品集交付件
-│   └── 电商全链路数据分析作品集_MySQL实跑版.pptx   # 14 页 16:9 高清可编辑作品集 PPT
-└── data/                                      # 数据说明与轻量抽样（全量原始 CSV 托管于 Releases）
-    └── sample/
-        ├── user_sample_200.csv                # 用户表 200 行字段结构预览样本（22 KB）
-        └── order_sample_200.csv               # 订单表 200 行字段结构预览样本（94 KB）
+├── README.md                          # 项目总览与可视化成果展示
+├── 电商分析m1.sql                      # 模块1：建库、6维质量稽核、星型数仓建模与平账验收
+├── 电商分析m2.sql                      # 模块2：月/周增长趋势、渠道四象限/ROI、双轨漏斗与ADS视图
+├── 电商分析m3.sql                      # 模块3：DWS RFM物化表、复购分位数、12×12右删失Cohort与对账
+├── 电商全链路数据分析作品集.pptx        # 14 页 16:9 高清可编辑商业分析作品集 PPT
+├── CSV/                               # 38 张 MySQL 8.4 实跑预存 UTF-8 BOM CSV 结果表（Excel/BI 直连）
+└── charts/                            # 12 张 2× Retina 高清分析图表 PNG
 ```
 
 ### 如何获取全量原始数据并一键复现？
 
 由于全量原始订单明细 `order.csv`（180 MB）超过 GitHub 单文件 100 MB 限制，遵循数仓工程最佳实践，原始大文件不直接存入 Git 版本历史：
 
-1. **快速预览数据结构与全部实跑结果**：无需下载大文件，直接查看本仓库的 [`data/sample/`](data/sample/)（前 200 行样本）、[`results/csv/`](results/csv/)（38 张完整查询结果）及 [`show/电商全链路数据分析作品集_MySQL实跑版.pptx`](show/电商全链路数据分析作品集_MySQL实跑版.pptx)。
+1. **快速预览全部实跑结果**：无需下载大文件，直接查看本仓库的 [`CSV/`](CSV/)（38 张完整查询结果表）、[`charts/`](charts/)（12 张高清分析图）及根目录完整版 PPT 报告 [`电商全链路数据分析作品集.pptx`](电商全链路数据分析作品集.pptx)。
 2. **本地完整复现全量 SQL**：
    - 前往本仓库右侧 **[Releases (v1.0)](https://github.com/zengji13/SQL/releases)** 下载全量数据包 `ecommerce_raw_data.zip`（压缩后仅 31.2 MB），解压至本地 `data/` 目录；
-   - 使用 **MySQL 8.0+ / DBeaver** 依次执行 `sql/01_module1_ods_dwd_modeling.sql` → `02_module2_growth_channel_funnel.sql` → `03_module3_rfm_repurchase_cohort.sql` 即可 100% 复现全部表、视图与统计指标。
+   - 使用 **MySQL 8.0+ / DBeaver** 依次执行 [`电商分析m1.sql`](电商分析m1.sql) → [`电商分析m2.sql`](电商分析m2.sql) → [`电商分析m3.sql`](电商分析m3.sql) 即可 100% 复现全部数仓表、BI 视图与统计指标。
 
 ---
 
-*Author: 曾庆杰（西南大学研究生） | Email: `zengji733@163.com`*
+*Author: 月（SWU） | Email: `zengji733@163.com`*
