@@ -1,5 +1,5 @@
 [README.md](https://github.com/user-attachments/files/36384403/README.md)
-# 电商全链路用户增长、价值分层与留存复购分析（MySQL 8.4 实跑版）
+# 电商全链路用户增长、价值分层与留存复购分析（MySQL 8.4）
 
 <p align="center">
   <img src="https://img.shields.io/badge/MySQL-8.4.11%20Strict%20Mode-0F2544?style=flat-square&logo=mysql&logoColor=white" alt="MySQL 8.4" />
@@ -10,14 +10,14 @@
 </p>
 
 > 基于 **98,673 名注册用户 × 382,287 笔交易明细** 的端到端数据分析与数仓工程作品集。  
-> 完整打通 **「数据质量稽核 → `ODS → DWD → DWS → ADS` 星型建模 → 获客渠道与双轨漏斗 → RFM 分层、复购分位数与 Cohort 留存 → 商业增收落地」** 全链路闭环。  
-> 全流程 **60 条 SQL** 均在 `MySQL 8.4.11`（严格开启 `ONLY_FULL_GROUP_BY` 与 `STRICT_TRANS_TABLES`）下 **0 报错实跑通过**，并同步预存 **38 张结果集 CSV**、**12 张 2× Retina 高清分析图表** 与 **14 页可编辑作品集 PPT**。
+> 打通 **「数据质量稽核 → `ODS → DWD → DWS → ADS` 星型建模 → 获客渠道与双轨漏斗 → RFM 分层、复购分位数与 Cohort 留存 → 商业增收落地」** 全链路闭环。  
+> 全流程 **60 条 SQL** 均在 `MySQL 8.4.11`（开启 `ONLY_FULL_GROUP_BY` 与 `STRICT_TRANS_TABLES`）下 **0 报错实跑通过**，并同步预存 **38 张结果集 CSV**、**12 张 2× Retina 高清分析图表** 与 **14 页 PPT**。
 
 ---
 
 ## 一、核心大盘与关键发现速览
 
-所有分析指标严格遵循**单一事实来源（Single Source of Truth, SSOT）**原则，统一基于底层交易事实表 `fact_orders`（`is_valid_order = 1` 有效成交口径）实时聚合，跨层平账误差严格为 **`0.00`**。
+所有分析指标严格遵循单一事实来源（Single Source of Truth, SSOT）原则，统一基于底层交易事实表 `fact_orders`（`is_valid_order = 1` 有效成交口径）实时聚合，跨层平账误差严格为 **`0.00`**。
 
 | 业务维度 | 核心指标 | MySQL 8.4 实跑真值 | 核心业务结论 |
 | :--- | :--- | :--- | :--- |
@@ -127,15 +127,7 @@ flowchart LR
 
 ---
 
-## 五、MySQL 8.4 工程实战技能复盘
-
-- **全量脚本严格过检**：`60` 条 SQL 语句在 `ONLY_FULL_GROUP_BY` + `STRICT_TRANS_TABLES` 下 **0 报错**执行完成。
-- **高频高阶语法沉淀**：累计实战 `50` 次窗口函数 `OVER()`、`79` 次防除零占比公式 `* 100.0 / NULLIF(..., 0)`、`99` 次 `CASE WHEN` 条件分群与透视转列、`135` 次聚合汇总 `SUM()`。
-- **数据工程防坑清单**：GBK/UTF-8 编码无损转换、ODS 文本缓冲防日期报错、`DECIMAL(12,2)` 精确金额、DBeaver 空行断句规避、大表复合索引与 `ANALYZE TABLE`、全流程 `Reconciliation` 平账验收。
-
----
-
-## 六、仓库目录结构与本地复现指南
+## 五、仓库目录结构与本地复现指南
 
 ```text
 ├── README.md                          # 项目总览与可视化成果展示
@@ -149,12 +141,12 @@ flowchart LR
 
 ### 如何获取全量原始数据并一键复现？
 
-由于全量原始订单明细 `order.csv`（180 MB）超过 GitHub 单文件 100 MB 限制，遵循数仓工程最佳实践，原始大文件不直接存入 Git 版本历史：
+由于全量原始订单明细 `order.csv`（180 MB）超过 GitHub 单文件 100 MB 限制，遵循数仓工程最佳实践，原始大文件并未存入 Git 版本历史：
 
-1. **快速预览全部实跑结果**：无需下载大文件，直接查看本仓库的 [`CSV/`](CSV/)（38 张完整查询结果表）、[`charts/`](charts/)（12 张高清分析图）及根目录完整版 PPT 报告 [`电商全链路数据分析作品集.pptx`](电商全链路数据分析作品集.pptx)。
+1. **快速预览全部实跑结果**：直接查看本仓库的 [`CSV/`](CSV/)（38 张完整查询结果表）、[`charts/`](charts/)（12 张高清分析图）及根目录完整版 PPT 报告 [`电商全链路数据分析作品集.pptx`](电商全链路数据分析作品集.pptx)。
 2. **本地完整复现全量 SQL**：
-   - 前往本仓库右侧 **[Releases (v1.0)](https://github.com/zengji13/SQL/releases)** 下载全量数据包 `ecommerce_raw_data.zip`（压缩后仅 31.2 MB），解压至本地 `data/` 目录；
-   - 使用 **MySQL 8.0+ / DBeaver** 依次执行 [`电商分析m1.sql`](电商分析m1.sql) → [`电商分析m2.sql`](电商分析m2.sql) → [`电商分析m3.sql`](电商分析m3.sql) 即可 100% 复现全部数仓表、BI 视图与统计指标。
+   - 本仓库右侧 **[Releases (v1.0)](https://github.com/zengji13/SQL/releases)** 下载全量数据包 `ecommerce_raw_data.zip`（压缩后仅 31.2 MB），解压至本地 `data/` 目录；
+   - 使用 **MySQL 8.0+ / DBeaver** 依次执行 [`电商分析m1.sql`](电商分析m1.sql) → [`电商分析m2.sql`](电商分析m2.sql) → [`电商分析m3.sql`](电商分析m3.sql) 即可复现全部数仓表、BI 视图与统计指标。
 
 ---
 
